@@ -1,5 +1,5 @@
 {
-  "name": "front-tcinema",
+  "name": "front-cinebook",
   "version": "0.0.0",
   "scripts": {
     "ng": "node run-ng.js",

@@ -40,7 +40,7 @@ app.use(passport.initialize());
 require('./config/passport')(passport);
 
 app.get('/', (req, res) => {
-    res.json({ status: 'ok', message: 'TCinema API is running' });
+    res.json({ status: 'ok', message: 'CineBook API is running' });
 });
 
 app.use('/seance', seanceRoute);

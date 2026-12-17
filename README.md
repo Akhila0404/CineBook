@@ -1,6 +1,6 @@
-# TCinema
+# CineBook
 
-TCinema is a full-stack MEAN (MongoDB, Express.js, Angular, Node.js) cinema seat reservation web application. It allows moviegoers to browse daily film repertoires, select a screening time, pick seats from an interactive cinema hall layout, and complete a reservation. It also provides an employee reservation lookup view and an admin panel for managing movies, screening rooms, and seances.
+CineBook is a full-stack MEAN (MongoDB, Express.js, Angular, Node.js) cinema seat reservation web application. It allows moviegoers to browse daily film repertoires, select a screening time, pick seats from an interactive cinema hall layout, and complete a reservation. It also provides an employee reservation lookup view and an admin panel for managing movies, screening rooms, and seances.
 
 ---
 
@@ -30,7 +30,7 @@ TCinema is a full-stack MEAN (MongoDB, Express.js, Angular, Node.js) cinema seat
 ## Project Architecture & Folder Structure
 
 ```text
-TCinema/
+CineBook/
 ├── config/
 │   ├── database.js          # MongoDB URI and JWT secret configuration (reads from env)
 │   └── passport.js          # Passport JWT strategy
@@ -50,7 +50,7 @@ TCinema/
 │   └── users.js             # /users/* auth endpoints
 ├── test/
 │   └── api.test.js          # Backend API integration tests (in-memory MongoDB)
-├── frontTCinema/            # Angular 7 frontend application
+├── frontCineBook/            # Angular 7 frontend application
 │   ├── node24-shim.js       # Node.js 17+/24 compatibility shim for Angular 7 CLI
 │   ├── run-ng.js            # Cross-platform Angular CLI wrapper
 │   └── src/app/
@@ -67,7 +67,7 @@ TCinema/
 
 ## Prerequisites
 
-- **Node.js** (v10+ or modern LTS such as v20/v24 — `frontTCinema/run-ng.js` handles Node 17+ OpenSSL and `http_parser` compatibility automatically)
+- **Node.js** (v10+ or modern LTS such as v20/v24 — `frontCineBook/run-ng.js` handles Node 17+ OpenSSL and `http_parser` compatibility automatically)
 - **npm**
 - **MongoDB** (a local `mongod` instance or a remote MongoDB Atlas connection string)
 
@@ -78,8 +78,8 @@ TCinema/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/KamilAndrzejczuk/TCinema.git
-cd TCinema
+git clone https://github.com/Akhila0404/CineBook.git
+cd CineBook
 ```
 
 ### 2. Configure Environment Variables
@@ -93,7 +93,7 @@ cp .env.example .env
 | Variable      | Default                        | Description                                |
 |---------------|--------------------------------|--------------------------------------------|
 | `PORT`        | `8080`                         | Port the Express backend listens on        |
-| `MONGODB_URI` | `mongodb://localhost:27017/TCinema` | MongoDB connection string             |
+| `MONGODB_URI` | `mongodb://localhost:27017/CineBook` | MongoDB connection string             |
 | `JWT_SECRET`  | `pojaponskujakotako`           | Secret key used to sign JWT tokens         |
 | `CORS_ORIGIN` | `http://localhost:4200`        | Comma-separated allowed frontend origin(s) |
 
@@ -114,7 +114,7 @@ The backend API server starts on `http://localhost:8080` (or the `PORT` specifie
 
 ### 5. Frontend Setup
 
-From `frontTCinema/`:
+From `frontCineBook/`:
 
 ```bash
 cd frontTCinema
@@ -124,7 +124,7 @@ npm start
 
 The Angular development server starts on `http://localhost:4200`.
 
-> **Note for Node.js 17+ / 24+:** `frontTCinema/package.json` scripts invoke `node run-ng.js`, which automatically sets `--openssl-legacy-provider` and loads `node24-shim.js` so Angular 7 CLI runs cleanly without manual environment variable setup.
+> **Note for Node.js 17+ / 24+:** `frontCineBook/package.json` scripts invoke `node run-ng.js`, which automatically sets `--openssl-legacy-provider` and loads `node24-shim.js` so Angular 7 CLI runs cleanly without manual environment variable setup.
 
 ---
 
@@ -133,7 +133,7 @@ The Angular development server starts on `http://localhost:4200`.
 Base URL: `http://localhost:8080`
 
 ### Health
-- `GET /` — Returns `{ "status": "ok", "message": "TCinema API is running" }`.
+- `GET /` — Returns `{ "status": "ok", "message": "CineBook API is running" }`.
 
 ### Movies (`/movie`)
 - `GET /movie/all` — List all movies.
@@ -176,7 +176,7 @@ npm test
 ```
 
 ### Frontend Build & Unit Tests
-From `frontTCinema/`:
+From `frontCineBook/`:
 
 ```bash
 npm run build
@@ -192,11 +192,11 @@ npm test
    cd frontTCinema
    npm run build
    ```
-   This outputs production assets to `frontTCinema/dist/frontTCinema/`.
+   This outputs production assets to `frontCineBook/dist/frontCineBook/`.
 2. **Configure production environment:**
    Set `PORT`, `MONGODB_URI` (e.g., MongoDB Atlas), `JWT_SECRET`, and `CORS_ORIGIN` on your hosting platform.
 3. **Run the backend:**
    ```bash
    npm start
    ```
-   Serve the built Angular `dist/frontTCinema/` static files via a web server (Nginx, CDN, or Express static middleware) pointing API requests to the backend URL.
+   Serve the built Angular `dist/frontCineBook/` static files via a web server (Nginx, CDN, or Express static middleware) pointing API requests to the backend URL.

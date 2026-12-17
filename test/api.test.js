@@ -26,12 +26,12 @@ async function request(method, path, body, headers = {}) {
   }
 }
 
-describe('TCinema Backend API Integration Tests', () => {
+describe('CineBook Backend API Integration Tests', () => {
   before(async () => {
     mongod = await MongoMemoryServer.create({
       binary: { version: '5.0.19' }
     });
-    await connectDatabase(mongod.getUri('TCinema'));
+    await connectDatabase(mongod.getUri('CineBook'));
     await new Promise((resolve) => {
       server = http.createServer(app).listen(0, '127.0.0.1', () => {
         const addr = server.address();

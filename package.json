@@ -1,5 +1,5 @@
 {
-  "name": "tcinema",
+  "name": "cinebook",
   "version": "0.0.1",
   "description": "School project about creating seats reservation system for cinema using Node.js, Express.js, Angular, MongoDB",
   "main": "index.js",
@@ -9,14 +9,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KamilAndrzejczuk/TCinema.git"
+    "url": "git+https://github.com/Akhila0404/CineBook.git"
   },
   "author": "Turbo",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/KamilAndrzejczuk/TCinema/issues"
+    "url": "https://github.com/Akhila0404/CineBook/issues"
   },
-  "homepage": "https://github.com/KamilAndrzejczuk/TCinema#readme",
+  "homepage": "https://github.com/Akhila0404/CineBook#readme",
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.18.3",
