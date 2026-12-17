@@ -26,15 +26,22 @@ export class SeanceSeatsInfoComponent implements OnInit {
   ngOnInit() {
   }
   ngOnChanges(change) {
-    
-    if (change.chosenSeanceSeats.currentValue) {
-      let len = change.chosenSeanceSeats.currentValue.length;
-      this.rowLength = change.chosenSeanceSeats.currentValue[len - 1].row;
-      this.colLength = change.chosenSeanceSeats.currentValue[len - 1].column;
-      
-      for(let i = 1 ; i <= this.rowLength; i++){
-        this.chosenSeanceSeatsForHTML.push(change.chosenSeanceSeats.currentValue.slice((i - 1) * this.colLength, i * this.colLength))
+    this.chosenSeanceSeatsForHTML = [];
+    this.rowLength = 0;
+    this.colLength = 0;
+
+    if (change.chosenSeanceSeats && change.chosenSeanceSeats.currentValue && change.chosenSeanceSeats.currentValue.length > 0) {
+      const seats = [...change.chosenSeanceSeats.currentValue].sort((a, b) => a.row - b.row || a.column - b.column);
+      const rowsMap = new Map<number, any[]>();
+      for (const seat of seats) {
+        if (!rowsMap.has(seat.row)) {
+          rowsMap.set(seat.row, []);
+        }
+        rowsMap.get(seat.row).push(seat);
       }
+      this.chosenSeanceSeatsForHTML = Array.from(rowsMap.values());
+      this.rowLength = this.chosenSeanceSeatsForHTML.length;
+      this.colLength = Math.max(...this.chosenSeanceSeatsForHTML.map(r => r.length));
     }
   }
 

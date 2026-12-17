@@ -24,7 +24,11 @@
           </div>
         </div>
       </div>
-      <table *ngIf="seances" class="table table-striped table-dark ">
+      <div *ngIf="errorMessage" class="alert alert-danger">{{errorMessage}}</div>
+      <div *ngIf="filteredSeances && filteredSeances.length === 0" class="alert alert-info">
+        No seances scheduled for this date.
+      </div>
+      <table *ngIf="filteredSeances && filteredSeances.length > 0" class="table table-striped table-dark ">
         <thead>
           <tr>
             <th style="width: 30%;" scope="col">Title</th>

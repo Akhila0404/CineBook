@@ -11,19 +11,21 @@ const ReservationSchema = mongoose.Schema({
         required: true
     },
     phoneNumber: {
-        type: Number,
-        required: true
+        type: String,
+        required: true,
+        trim: true
     },
     email: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
     seats: [{
-        type: mongoose.Schema.Types.Mixed, ref: 'Seat',
+        type: mongoose.Schema.Types.ObjectId, ref: 'Seat',
         required: true,
     }],
     seance: {
-        type: mongoose.Schema.Types.Mixed, ref: 'Seance',
+        type: mongoose.Schema.Types.ObjectId, ref: 'Seance',
         required: true,
     },
 });
@@ -39,9 +41,10 @@ module.exports.allReservations = function (callback) {
 }
 
 module.exports.findReservation = function (phoneNum, callback) {
+    const normalized = String(phoneNum || '').trim();
     Reservation.
-        find({ phoneNumber: phoneNum }).
-        populate({path:'seance', select: 'movie', populate: {path: 'movie'}}).
+        find({ phoneNumber: normalized }).
+        populate({ path: 'seance', select: 'movie dates room', populate: { path: 'movie' } }).
         populate('seats').
-        exec(callback)
+        exec(callback);
 }

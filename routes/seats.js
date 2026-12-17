@@ -5,38 +5,65 @@ const Seat = require('../models/seat');
 const mongoose = require('mongoose');
 const Reservation = require('../models/reservation');
 router.post('/reserve', (req, res) => {
+    const { seats, personInfo, seance } = req.body;
+    if (!Array.isArray(seats) || seats.length === 0 || !seance || !personInfo ||
+        !personInfo.firstName || !personInfo.lastName || !personInfo.phoneNumber || !personInfo.email) {
+        return res.json({
+            msg: "Missing required reservation details",
+            success: false,
+        });
+    }
 
-    Seat.reserveSeat({ seats: req.body.seats }, (err, done) => {
-        if (err) {
-            res.json({
-                msg: "Failed to reserve seats " + err,
+    Seat.find({ _id: { $in: seats } }, (findErr, foundSeats) => {
+        if (findErr) {
+            return res.json({
+                msg: "Failed to verify seats " + findErr,
                 success: false,
             });
-        } else {
+        }
+        if (!foundSeats || foundSeats.length !== seats.length) {
+            return res.json({
+                msg: "One or more selected seats do not exist",
+                success: false,
+            });
+        }
+        if (foundSeats.some(seat => seat.isReserved)) {
+            return res.json({
+                msg: "One or more selected seats are already reserved",
+                success: false,
+            });
+        }
+
+        Seat.reserveSeat({ seats }, (err, done) => {
+            if (err) {
+                return res.json({
+                    msg: "Failed to reserve seats " + err,
+                    success: false,
+                });
+            }
             let reservation = new Reservation({
-                firstName: req.body.personInfo.firstName,
-                lastName: req.body.personInfo.lastName,
-                phoneNumber: req.body.personInfo.phoneNumber,
-                email: req.body.personInfo.email,
-                seats: req.body.seats,
-                seance: req.body.seance
-            })
+                firstName: personInfo.firstName,
+                lastName: personInfo.lastName,
+                phoneNumber: personInfo.phoneNumber,
+                email: personInfo.email,
+                seats: seats,
+                seance: seance
+            });
             Reservation.addReservation(reservation, (err2, reserv) => {
-                if (err) {
-                    res.json({
+                if (err2) {
+                    return res.json({
                         msg: "Failed to reserve seats " + err2,
                         success: false,
                     });
-                } else {
-                    res.json({
-                        msg: "Reservation has done: ",
-                        success: true,
-                        reservation: reserv,
-                        updatedSeats: done
-                    });
                 }
-            })
-        }
+                res.json({
+                    msg: "Reservation has done",
+                    success: true,
+                    reservation: reserv,
+                    updatedSeats: done
+                });
+            });
+        });
     });
 });
 

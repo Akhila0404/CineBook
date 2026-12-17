@@ -1,7 +1,7 @@
 import { Movie } from './../../classes/movie';
 import { DBConnectionService } from './../../services/dbconnection.service';
-import { SeanceService } from './../../services/seance.service';
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -19,6 +19,7 @@ export class HomeComponent implements OnInit {
   chosenSeanceSeats;
   showSeats = false;
   movies: Movie[] = [];
+  errorMessage = '';
 
 scrollToSeance() {
   let element = document.getElementById('seances')
@@ -62,17 +63,22 @@ scrollTo(element) {
   seanceSeatsInfo(seance, date) {
     this.chosenSeance = { seance, date };
     this.showSeats = true;
+    const targetTime = new Date(date).getTime();
     this.dbservice.getSeatsForSeance(seance.seats.reduce((acc, next) => {
-      acc.push(next._id);
+      acc.push(next._id || next);
       return acc;
     }, [])).subscribe(observer => {
-      this.chosenSeanceSeats = observer['seats'].filter(function (seat) {
-        return seat.date === date;
-      })
-    })
+      this.chosenSeanceSeats = (observer['seats'] || [])
+        .filter(seat => new Date(seat.date).getTime() === targetTime)
+        .sort((a, b) => a.row - b.row || a.column - b.column);
+    });
   }
 
   filterSeancesByDate(date) {
+    if (!this.seances) {
+      this.filteredSeances = [];
+      return;
+    }
     let chosenDate = new Date(date).setHours(0, 0, 0, 0);
     let filteredSeances = [];
     this.chosenDate = date;
@@ -80,7 +86,7 @@ scrollTo(element) {
       let filteredSeance = JSON.parse(JSON.stringify(seance));
       filteredSeance.dates = seance.dates.filter(function (eachDate) {
         return chosenDate === new Date(eachDate).setHours(0, 0, 0, 0);
-      })
+      });
       if (filteredSeance.dates.length !== 0) {
         filteredSeances.push(filteredSeance);
       }
@@ -90,21 +96,25 @@ scrollTo(element) {
         if (movie['_id'] == seance.movie) {
           seance.movieTitle = movie.title;
         }
-      })
-    }))
+      });
+    }));
     this.filteredSeances = filteredSeances;
-
   }
+
   ngOnInit() {
-    this.dbservice.getMovies().subscribe(observer => {
-      this.movies = observer['movies']
-    })
-    this.dbservice.getSeances().subscribe(data => {
-      this.seances = data['seances'];
-
-      this.filterSeancesByDate(this.chosenDate);
-    });
-
+    forkJoin([
+      this.dbservice.getMovies(),
+      this.dbservice.getSeances()
+    ]).subscribe(
+      ([moviesRes, seancesRes]) => {
+        this.movies = moviesRes['movies'] || [];
+        this.seances = seancesRes['seances'] || [];
+        this.filterSeancesByDate(this.chosenDate);
+      },
+      () => {
+        this.errorMessage = 'Could not load repertoire. Please ensure the backend server is running.';
+      }
+    );
   }
 
 }

@@ -31,7 +31,6 @@ module.exports.removeSeance = function (seanceID, callback) {
     Seance.findByIdAndRemove(seanceID, callback);
 };
 
-module.exports.removeSeances = function( seancesID, callback){
-    console.log(seancesID);
-    Seance.deleteMany({ id: { $in: seancesID } }, callback);        
+module.exports.removeSeances = function(seancesID, callback){
+    Seance.deleteMany({ _id: { $in: seancesID } }, callback);
 }

@@ -34,7 +34,12 @@ router.post("/authenticate", (req, res) => {
   let password = req.body.password;
 
   User.getUserByEmail(email, (err, user) => {
-    if (err) throw err;
+    if (err) {
+      return res.json({
+        success: false,
+        msg: "Error authenticating user"
+      });
+    }
     if (!user) {
       res.json({
         success: false,
@@ -43,7 +48,7 @@ router.post("/authenticate", (req, res) => {
     } else {
       User.comparePassword(password, user.password, (err, isMatch) => {
         if (err){
-          res.json({
+          return res.json({
             success: false,
             msg: err
           });

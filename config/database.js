@@ -1,6 +1,4 @@
-const mongoose = require('mongoose');
-
 module.exports = {
-    database: "mongodb://localhost:27017/TCinema",
-    secret: "pojaponskujakotako"
+    database: process.env.MONGODB_URI || "mongodb://localhost:27017/TCinema",
+    secret: process.env.JWT_SECRET || "pojaponskujakotako"
 };

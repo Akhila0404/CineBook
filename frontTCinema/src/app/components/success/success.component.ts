@@ -14,7 +14,7 @@ export class SuccessComponent implements OnInit {
   }
 
   goHome(){
-    this.router.navigateByUrl('/ada')
+    this.router.navigateByUrl('/')
   }
 
 }

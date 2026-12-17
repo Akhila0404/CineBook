@@ -30,18 +30,18 @@
     <form>
 
       <div class="form-group">
-        <label for="columns">Title</label>
-        <input type="text" class="form-control" name="cols" [(ngModel)]="newMovieTitle" placeholder="Enter title">
+        <label for="movieTitle">Title</label>
+        <input type="text" class="form-control" id="movieTitle" name="movieTitle" [(ngModel)]="newMovieTitle" placeholder="Enter title">
       </div>
       <div class="form-group">
-        <label for="columns">Year of Production</label>
-        <input type="text" class="form-control" name="cols" [(ngModel)]="newMovieProductionYear" placeholder="Enter year of production">
+        <label for="movieProductionYear">Year of Production</label>
+        <input type="text" class="form-control" id="movieProductionYear" name="movieProductionYear" [(ngModel)]="newMovieProductionYear" placeholder="Enter year of production">
       </div>
       <div class="form-group">
-        <label for="rows">Director</label>
-        <input type="text" class="form-control" name="rows" [(ngModel)]="newMovieDirector" placeholder="Enter director's first and last name">
+        <label for="movieDirector">Director</label>
+        <input type="text" class="form-control" id="movieDirector" name="movieDirector" [(ngModel)]="newMovieDirector" placeholder="Enter director's first and last name">
       </div>
-      <button class="btn btn-primary btn-def " (click)="addMovie(newMovieTitle, newMovieProductionYear, newMovieDirector)">Add
+      <button type="button" class="btn btn-primary btn-def " (click)="addMovie(newMovieTitle, newMovieProductionYear, newMovieDirector)">Add
         Movie</button>
     </form>
   </div>
@@ -75,18 +75,18 @@
     <form>
 
       <div class="form-group">
-        <label for="columns">Room number</label>
-        <input type="text" class="form-control" [(ngModel)]="newRoomNumber" name="cols" placeholder="Enter room number">
+        <label for="roomNumber">Room number</label>
+        <input type="text" class="form-control" id="roomNumber" [(ngModel)]="newRoomNumber" name="roomNumber" placeholder="Enter room number">
       </div>
       <div class="form-group">
-        <label for="columns">Number of columns</label>
-        <input type="text" class="form-control" [(ngModel)]="newRoomColumns" name="cols" placeholder="Enter number of columns">
+        <label for="roomColumns">Number of columns</label>
+        <input type="text" class="form-control" id="roomColumns" [(ngModel)]="newRoomColumns" name="roomColumns" placeholder="Enter number of columns">
       </div>
       <div class="form-group">
-        <label for="rows">Number of rows</label>
-        <input type="text" class="form-control" [(ngModel)]="newRoomRows" name="rows" placeholder="Enter number of Rows">
+        <label for="roomRows">Number of rows</label>
+        <input type="text" class="form-control" id="roomRows" [(ngModel)]="newRoomRows" name="roomRows" placeholder="Enter number of Rows">
       </div>
-      <button class="btn btn-primary inline btn-def " (click)="addRoom(newRoomNumber ,newRoomColumns, newRoomRows)">Add
+      <button type="button" class="btn btn-primary inline btn-def " (click)="addRoom(newRoomNumber, newRoomRows, newRoomColumns)">Add
         Room</button>
     </form>
   </div>
@@ -99,6 +99,7 @@
           <th>Title</th>
           <th>Room Number</th>
           <th>Seance Dates</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -108,6 +109,7 @@
           <td style="align: center;"> <span style="font-size: 16px; margin-top:5px; margin-right: 5px;" *ngFor="let date of seance.dates"
               class="badge badge-info">{{date
               | date: 'yyyy/MM/dd HH:mm'}}</span></td>
+          <td><button type="button" (click)="deleteSeance(seance)" class="btn btn-danger">Delete</button></td>
         </tr>
       </tbody>
     </table>
@@ -132,7 +134,7 @@
       <div class="row">
         <span (click)="removeDateTimeFromSeance(seanceDate)" style="font-size: 20px; margin: 10px 0 5px 30px;" class="badge removeButton badge-success"
           *ngFor="let seanceDate of newSeanceDates">{{seanceDate | date:
-          'yyyy/mm/dd
+          'yyyy/MM/dd
           HH:mm'}}</span>
       </div>
     </div>

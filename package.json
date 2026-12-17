@@ -4,7 +4,7 @@
   "description": "School project about creating seats reservation system for cinema using Node.js, Express.js, Angular, MongoDB",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/api.test.js",
     "start": "node index.js"
   },
   "repository": {
@@ -18,9 +18,10 @@
   },
   "homepage": "https://github.com/KamilAndrzejczuk/TCinema#readme",
   "dependencies": {
-    "bcrypt": "^3.0.0",
+    "bcryptjs": "^2.4.3",
     "body-parser": "^1.18.3",
     "cors": "^2.8.4",
+    "dotenv": "^16.4.5",
     "express": "^4.16.3",
     "jsonwebtoken": "^8.3.0",
     "mongodb": "^3.1.10",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@angular/cli": "^7.0.2",
+    "mongodb-memory-server": "^12.0.0",
     "nodemon": "^1.18.4"
   }
 }

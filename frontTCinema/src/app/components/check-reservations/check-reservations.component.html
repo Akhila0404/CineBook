@@ -5,21 +5,26 @@
       <input [(ngModel)]="searchInput" name="searchInput" type="text" class="form-control" id="phoneNumber"
         aria-describedby="phoneHelper" placeholder="Enter phone number">
     </div>
-    <button type="submit" (click)="searchButton()" class="btn btn-primary btn-block">Search</button>
+    <button type="button" (click)="searchButton()" class="btn btn-primary btn-block">Search</button>
   </form>
 
-  <div class="info shadow p-3 mb-5  rounded " *ngIf="reservation">
+  <div *ngIf="errorMessage" class="alert alert-danger mt-3">{{errorMessage}}</div>
+  <div *ngIf="searched && reservations.length === 0 && !errorMessage" class="alert alert-info mt-3">
+    No reservations found for this phone number.
+  </div>
+
+  <div class="info shadow p-3 mb-5 rounded" *ngFor="let reservation of reservations">
     <div class="row">
       <div class="col-12 fullName">
-        <h1>{{reservation.firstName}} {{reservation. lastName}}</h1>
+        <h1>{{reservation.firstName}} {{reservation.lastName}}</h1>
       </div>
       
       <div class="col-3">
-        <h1> {{reservation.seance.movie.title}}</h1>
+        <h1>{{reservation.seance?.movie?.title || 'Movie unavailable'}}</h1>
       </div>
 
         <div class="col-3">
-          <h2>{{reservation.seats[0].date | date: 'L.d H:mm'}}</h2>
+          <h2 *ngIf="reservation.seats && reservation.seats.length > 0">{{reservation.seats[0].date | date: 'L.d H:mm'}}</h2>
         </div>
       <div class="col-6">
 

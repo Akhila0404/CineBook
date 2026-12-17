@@ -2,12 +2,12 @@
   "name": "front-tcinema",
   "version": "0.0.0",
   "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "test": "ng test",
-    "lint": "ng lint",
-    "e2e": "ng e2e"
+    "ng": "node run-ng.js",
+    "start": "node run-ng.js serve",
+    "build": "node run-ng.js build",
+    "test": "node run-ng.js test",
+    "lint": "node run-ng.js lint",
+    "e2e": "node run-ng.js e2e"
   },
   "private": true,
   "dependencies": {

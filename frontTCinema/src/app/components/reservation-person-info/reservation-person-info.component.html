@@ -25,7 +25,8 @@
       placeholder="marryjane357@gmail.com">
     </div>
 
-    <button style="margin-bottom: 10px" (click)="submitReservation()"  class="btn btn-primary btn-block">Submit Reservation</button>
+    <div *ngIf="errorMessage" class="alert alert-danger">{{errorMessage}}</div>
+    <button type="button" style="margin-bottom: 10px" (click)="submitReservation()"  class="btn btn-primary btn-block">Submit Reservation</button>
     <div style="height: 20px;"></div>
 
   </form>

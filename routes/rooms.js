@@ -29,12 +29,13 @@ router.post('/add', (req, res) => {
 router.post('/getRoom', (req, res) => {
     Room.getRoom(req.body.roomID, (err, room) => {
         if (err || !room) {
-            res.json({
+            return res.json({
                 message: "An error occured while trying to fetch room data, try again",
                 success: false,
             });
         }
         res.json({
+            success: true,
             room: room
         });
     });
@@ -58,9 +59,9 @@ router.get('/getRooms', (req, res) => {
 
 router.delete(`/remove`, (req, res) => {
     Room.findOneAndDelete({number: req.body.number }, (err, resp) => {
-        if (err && !resp) {
+        if (err || !resp) {
             res.json({
-                message: "An error occured while trying to fetch data " + err,
+                message: "An error occured while trying to delete room" + (err ? ": " + err : ""),
                 success: false
             });
         }else {

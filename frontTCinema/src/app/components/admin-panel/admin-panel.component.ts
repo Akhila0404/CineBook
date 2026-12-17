@@ -3,6 +3,7 @@ import { Room } from './../../classes/room';
 import { Seance } from './../../classes/seance';
 import { Movie } from './../../classes/movie';
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-admin-panel',
@@ -44,23 +45,39 @@ export class AdminPanelComponent implements OnInit {
   newRoomNumber;
 
   addRoom(newRoomNumber, newRoomRows, newRoomColumns) {
+    if (!newRoomNumber || !newRoomRows || !newRoomColumns) {
+      return;
+    }
     this.dbservice.addRoom(newRoomNumber, newRoomRows, newRoomColumns)
       .subscribe((observer) => {
         if (observer['success']) {
-          this.rooms.push(new Room(observer['roomId'], newRoomNumber, newRoomRows, newRoomColumns));
+          const room = new Room(observer['roomId'], Number(newRoomNumber), Number(newRoomRows), Number(newRoomColumns));
+          this.rooms.push(room);
+          if (!this.newSeanceRoom) {
+            this.newSeanceRoom = room;
+          }
+          this.newRoomNumber = undefined;
+          this.newRoomRows = undefined;
+          this.newRoomColumns = undefined;
         }
       }, (err) => {
-        throw err;
+        console.error(err);
       });
   }
 
   deleteRoom(room: Room) {
     this.dbservice.deleteRoom(room).subscribe((observer) => {
       if (observer['success']) {
-        this.rooms.splice(this.rooms.indexOf(room), 1);
+        const idx = this.rooms.indexOf(room);
+        if (idx > -1) {
+          this.rooms.splice(idx, 1);
+        }
+        if (this.newSeanceRoom === room) {
+          this.newSeanceRoom = this.rooms[0];
+        }
       }
     }, (err) => {
-      throw err;
+      console.error(err);
     });
   }
   //movie
@@ -69,38 +86,56 @@ export class AdminPanelComponent implements OnInit {
   newMovieProductionYear: Date;
   newMovieDirector: String;
   addMovie(newMovieTitle, newMovieProductionYear, newMovieDirector) {
+    if (!newMovieTitle || !newMovieProductionYear || !newMovieDirector) {
+      return;
+    }
     this.dbservice.addMovie(newMovieTitle, newMovieProductionYear, newMovieDirector)
       .subscribe((observer) => {
         if (observer['success']) {
-          this.movies.push(new Movie(observer['movieId'], newMovieTitle, newMovieProductionYear, newMovieDirector));
+          const movie = new Movie(observer['movieId'], newMovieTitle, newMovieProductionYear, newMovieDirector);
+          this.movies.push(movie);
+          if (!this.newSeanceMovie) {
+            this.newSeanceMovie = movie;
+          }
+          this.newMovieTitle = '';
+          this.newMovieProductionYear = undefined;
+          this.newMovieDirector = '';
         }
       }, (err) => {
-        throw err;
+        console.error(err);
       });
   }
 
   deleteMovie(movie) {
-    console.log(movie.id)
     this.dbservice.deleteMovie(movie.id)
       .subscribe((observer) => {
         if (observer['success']) {
-          
-          let foundSeances = {seances: this.seances.filter((seance) => {
-            return seance.movie.id == movie.id 
-          })};
-          console.log(foundSeances);
-          this.dbservice.deleteSeances(foundSeances.seances).subscribe((observer2) => {
-            if(observer2['success']){
-              for (const seance of foundSeances.seances) {
-                this.seances.splice(this.seances.indexOf(seance),1);
+          let foundSeances = this.seances.filter((seance) => {
+            return seance.movie.id == movie.id;
+          });
+          if (foundSeances.length > 0) {
+            this.dbservice.deleteSeances(foundSeances).subscribe((observer2) => {
+              if (observer2['success']) {
+                for (const seance of foundSeances) {
+                  const idx = this.seances.indexOf(seance);
+                  if (idx > -1) {
+                    this.seances.splice(idx, 1);
+                  }
+                }
               }
-            }
-          })
-          this.movies.splice(this.movies.indexOf(movie), 1);
+            });
+          }
+          const movieIdx = this.movies.indexOf(movie);
+          if (movieIdx > -1) {
+            this.movies.splice(movieIdx, 1);
+          }
+          if (this.newSeanceMovie === movie) {
+            this.newSeanceMovie = this.movies[0];
+          }
         }
       }, (err) => {
-        throw err;
-      })
+        console.error(err);
+      });
   }
   //seance
 
@@ -128,23 +163,28 @@ export class AdminPanelComponent implements OnInit {
   }
 
   addSeance(newSeanceRoom, newSeanceMovie, newSeanceDates) {
+    if (!newSeanceRoom || !newSeanceMovie || !newSeanceDates || newSeanceDates.length === 0) {
+      return;
+    }
     this.dbservice.addSeance(newSeanceRoom, newSeanceMovie, newSeanceDates).subscribe((observer: any) => {
-      console.log(observer);
-      let movie: Movie, room: Room;
-      movie = this.movies.find((movie) => {
-        return movie.id == observer.seance.movie;
-      })
-      room = this.rooms.find((room) => {
-        return room.id == observer.seance.room;
-      })
-      // console.log(movie, room);
-      if(observer['success']){
-        this.seances.push(new Seance(observer.seance.id,observer.seance.dates,movie,room,observer.seance.seats))
-        this.newSeanceDates.length = 0;
+      if (observer && observer['success'] && observer.seance) {
+        let movie: Movie = this.movies.find((m) => m.id == observer.seance.movie);
+        let room: Room = this.rooms.find((r) => r.id == observer.seance.room);
+        this.seances.push(new Seance(observer.seance._id, observer.seance.dates, movie, room, observer.seance.seats));
+        this.newSeanceDates = [];
       }
-    })
-    // this.newSeanceMovie = this.movies[0];
-    // this.newSeanceRoom = this.rooms[0];
+    });
+  }
+
+  deleteSeance(seance: Seance) {
+    this.dbservice.deleteSeances([seance]).subscribe((observer: any) => {
+      if (observer && observer['success']) {
+        const idx = this.seances.indexOf(seance);
+        if (idx > -1) {
+          this.seances.splice(idx, 1);
+        }
+      }
+    });
   }
 
   addDateTimeToSeance(day, hour) {
@@ -172,39 +212,27 @@ export class AdminPanelComponent implements OnInit {
   constructor(private dbservice: DBConnectionService) { }
 
   ngOnInit() {
+    forkJoin([
+      this.dbservice.getRooms(),
+      this.dbservice.getMovies(),
+      this.dbservice.getSeances()
+    ]).subscribe(([roomsJSON, moviesRes, seancesRes]: any[]) => {
+      for (let room of (roomsJSON.rooms || [])) {
+        this.rooms.push(new Room(room._id, room.number, room.rows, room.columns));
+      }
+      for (let movie of (moviesRes.movies || [])) {
+        this.movies.push(new Movie(movie._id, movie.title, movie.productionYear, movie.director));
+      }
+      this.newSeanceRoom = this.rooms[0];
+      this.newSeanceMovie = this.movies[0];
 
-    this.dbservice.getRooms()
-      .subscribe((roomsJSON: any) => {
-        for (let room of roomsJSON.rooms) {
-          this.rooms.push(new Room(room._id, room.number, room.rows, room.columns));
+      for (const seance of (seancesRes.seances || [])) {
+        const realMovie = this.movies.find((movie) => movie.id === seance.movie);
+        const realRoom = this.rooms.find((room) => room.id === seance.room);
+        if (realRoom && realMovie) {
+          this.seances.push(new Seance(seance._id, seance.dates, realMovie, realRoom, seance.seats));
         }
-      });
-      this.dbservice.getMovies()
-      .subscribe((res: any) => {
-        for (let movie of res.movies) {
-          this.movies.push(new Movie(movie._id, movie.title, movie.productionYear, movie.director));
-        }
-      })
-
-    this.dbservice.getSeances()
-      .subscribe((observer: any) => {
-        let realMovie;
-        let realRoom;
-        for (const seance of observer.seances) {
-          realMovie = this.movies.find((movie) => {
-            return movie.id === seance.movie
-          })
-          // console.log(`id seansu: ${seance._id}`)
-          
-          realRoom = this.rooms.find((room) => {
-            return room.id === seance.room
-          })
-          if (realRoom && realMovie) {
-            this.seances.push(new Seance(seance._id,seance.dates, realMovie, realRoom, seance.seats));
-            }else{
-              console.log("movie/room not found");          
-            }
-        }
-      });
+      }
+    });
   }
 }

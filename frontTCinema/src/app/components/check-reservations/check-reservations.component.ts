@@ -7,15 +7,27 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./check-reservations.component.css']
 })
 export class CheckReservationsComponent implements OnInit {
-  searchInput;
-  reservation;
+  searchInput = '';
+  reservations: any[] = [];
+  searched = false;
+  errorMessage = '';
   constructor(private dbservice: DBConnectionService) { }
 
   searchButton() {
-    this.dbservice.searchReservation(this.searchInput).subscribe(observer => {
-      this.reservation = observer['reservation'][0];
-    })
-
+    this.errorMessage = '';
+    if (!this.searchInput || !this.searchInput.trim()) {
+      this.errorMessage = 'Please enter a phone number.';
+      return;
+    }
+    this.dbservice.searchReservation(this.searchInput.trim()).subscribe(
+      (observer: any) => {
+        this.searched = true;
+        this.reservations = (observer && observer.reservation) || [];
+      },
+      () => {
+        this.errorMessage = 'Failed to fetch reservations.';
+      }
+    );
   }
   ngOnInit() {
   }
